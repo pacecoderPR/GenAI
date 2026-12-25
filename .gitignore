@@ -22,3 +22,7 @@ __pycache__/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local progress tracker and generated sheets (personal, not part of the project)
+tracker/
+Claude outputs/
