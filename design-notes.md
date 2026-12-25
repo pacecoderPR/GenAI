@@ -17,3 +17,16 @@ Your chatbot has 5,000 doc pages. The model can’t read them all per question. 
 - Surprise: unrelated text scored 0.47 to 0.59, not 0.
 - Why not 0: real sentences always share something (language, sentence shape), and 3072 numbers describe many features, not only topic.
 - Meaning for project: related is about 0.9, unrelated about 0.5. The "I don't know" cutoff must come from my own data.
+
+## Decisions
+
+### 2026-12-26: Embedding model = `gemini-embedding-2`
+- **Decision:** use the hosted `gemini-embedding-2` model with its default 3072 dimensions and cosine distance.
+- **Why:**
+  - Hosted, so there is no model server to run. Effort goes into the retrieval pipeline.
+  - The free tier fits a zero budget.
+  - Input limit is 8,192 tokens. The largest chunk so far is 2,762 characters.
+- **Alternatives:** BGE-M3, Qwen3-Embedding, EmbeddingGemma (open models, self-hosted). Not tested yet.
+- **Trade-offs:** rate limits, dependence on one provider, and text leaves my machine (free-tier content can be used by Google to improve its products). Fine for public FastAPI docs, not for private data.
+- **Switching models:** new collection sized to the new model, re-embed everything, test, move traffic, keep the old collection for rollback.
+- **Revisit:** Week 2. Compare against an open model using recall@5 on my own question set. Also test 768 dimensions.
