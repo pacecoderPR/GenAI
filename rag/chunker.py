@@ -110,15 +110,17 @@ def split_by_headings(text: str, page_title: str) -> list[dict]:
 def chunk_pages(pages, docs_dir, max_length=1500):
     all_chunks = []
     for page in pages:
+        rel_path = rel_path = Path(page["path"]).relative_to(docs_dir.relative_to(docs_dir.parents[3])).as_posix()
         sections = split_by_headings(page["text"], page["title"])
         for section in sections:
             pieces = split_long(section["body"], max_length)
             for i, piece in enumerate(pieces):
                 chunk = {
-                    "path": page["path"],
+                    "path": rel_path,
                     "heading": section["heading"],
                     "chunk_index": i,
-                    "text": piece
+                    "text": f"{section['heading']}\n\n{piece}",
+                    "access_level": "public",
                 }
                 all_chunks.append(chunk)
 
@@ -131,14 +133,25 @@ if __name__ == "__main__":
     docs_dir = Path(__file__).resolve().parent.parent.parent / "fastapi/docs/en/docs/tutorial"
     pages = load_docs(docs_dir, limit=40)
 
-    page = next(p for p in pages if p["path"].endswith("bigger-applications.md"))
-    sections = split_by_headings(page["text"], page["title"])
+    chunks = chunk_pages(pages, docs_dir, max_length=1500)
+    lengths = [len(chunk["text"]) for chunk in chunks]
+    print(f"Total chunks: {len(chunks)}")
+    print(f"Average chunk length: {sum(lengths) / len(lengths):.2f} characters")
+    print(f"Min length: {min(lengths)}")
+    print(f"Max length: {max(lengths)}")
+    print(f"Chunks over 1500: {sum(1 for n in lengths if n > 1500)}")
 
-    print(f"{page['title']}: {len(sections)} sections")
-    for s in sections:
-        pieces = split_long(s["body"])
-        if len(pieces) > 1:
-            print(s["heading"], [len(p) for p in pieces])
+    for c in (chunks[0], chunks[len(chunks) // 2], chunks[-1]):
+        print(c["path"], "|", c["heading"])
+
+    from collections import Counter
+
+    keys = Counter((c["path"], c["heading"], c["chunk_index"]) for c in chunks)
+    dups = {k: n for k, n in keys.items() if n > 1}
+    print("Duplicate keys:", len(dups))
+    for k in list(dups)[:5]:
+        print(k, dups[k])
+
 
 
   
