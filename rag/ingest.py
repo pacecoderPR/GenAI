@@ -113,7 +113,16 @@ def main():
                 print("Rate limited, waiting 45s...")
                 time.sleep(45)           # <- new: end of retry block
 
-        store(batch, vectors)   
+        store(batch, vectors) 
+    # update metadata for chunks we skipped (no embedding needed)
+    for c, i in zip(chunks, ids):
+        if i in existing:
+            qdrant.set_payload(
+                collection_name=COLLECTION,
+                payload={"access_level": c["access_level"]},
+                points=[i],
+            )
+    
     # TODO: print added and skipped counts
     print(f"Added: {len(new_chunks)}, Skipped: {skipped}")
     # TODO (later): delete stale points
@@ -135,6 +144,7 @@ def main():
     if stale:
         qdrant.delete(collection_name=COLLECTION, points_selector=list(stale))
     print(f"Deleted: {len(stale)}")
+    
 
 
 if __name__ == "__main__":
