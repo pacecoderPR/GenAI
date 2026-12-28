@@ -110,7 +110,7 @@ def split_by_headings(text: str, page_title: str) -> list[dict]:
 def chunk_pages(pages, docs_dir, max_length=1500):
     all_chunks = []
     for page in pages:
-        rel_path = rel_path = Path(page["path"]).relative_to(docs_dir.relative_to(docs_dir.parents[3])).as_posix()
+        rel_path  = Path(page["path"]).relative_to(docs_dir.relative_to(docs_dir.parents[3])).as_posix()
         sections = split_by_headings(page["text"], page["title"])
         for section in sections:
             pieces = split_long(section["body"], max_length)
